@@ -79,32 +79,32 @@ enum IndexType : char {
 
 class PropertiesBlock : public Block {
 private:
-  std::map<std::string, uint64_t> uint64_properties;
-  std::map<std::string, std::string> str_properties;
-  std::map<std::string, std::string> user_collected_properties;
+  std::map<std::string, uint64_t> uint64_properties_;
+  std::map<std::string, std::string> str_properties_;
+  std::map<std::string, std::string> user_collected_properties_;
 
 public:
   void ParseProperties(const std::string &block_content,
                        const BlockHandle &handle);
-  std::string ToString() const;
+  std::string ToString() const override;
   bool GetIndexType(uint64_t &index_type);
 };
 
 class RangeDelBlock : public Block {
 public:
-  std::string ToString() const;
+  std::string ToString() const override;
 };
 
 class CompressionDictBlock : public Block {
 public:
-  std::string ToString() const;
+  std::string ToString() const override;
 };
 
 class FilterBlock : public Block {
 private:
 public:
   void ParseFilter(const std::string &block_content, const BlockHandle &handle, uint64_t index_type);
-  std::string ToString() const;
+  std::string ToString() const override;
 };
 
 } // namespace sst

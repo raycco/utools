@@ -5,6 +5,10 @@
 #include <string>
 #include <vector>
 
+const std::string kFileTypeSST = "sst";
+const std::string kFileTypeWAL = "wal";
+const std::string kFileTypeManifest = "manifest";
+
 struct ProgramConfig {
   bool help = false;
   bool version = false;

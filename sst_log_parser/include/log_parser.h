@@ -34,8 +34,8 @@ enum ChunkType : uint8_t {
 
 class LogParser : public Parser {
 public:
-  LogParser(const std::string &in_filename, const std::string &out_filename,
-            bool verify);
+  LogParser(const std::string &in_filename, const std::string &out_filename, bool verify);
+  virtual ~LogParser();
 
   virtual bool Parse();
   virtual void Dump() = 0;

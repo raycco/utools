@@ -4,6 +4,7 @@
 #include <iostream>
 #include <iomanip>
 #include <set>
+#include <thread>
 
 namespace string_searcher {
 StreamFileSearcher::StreamFileSearcher(std::string_view pattern,
@@ -12,7 +13,7 @@ StreamFileSearcher::StreamFileSearcher(std::string_view pattern,
                                        size_t num_threads)
     : case_sensitive_(case_sensitive),
       display_progress_(display_progress),
-      num_threads_(num_threads ? num_threads : 4) {
+      num_threads_(num_threads ? num_threads : num_threads_default) {
   pattern_ = prepare_pattern(pattern);
 }
 
@@ -102,7 +103,7 @@ void StreamFileSearcher::search_worker(ThreadSafeQueue<BlockData> &block_queue,
 
     // 更新进度
     size_t processed = ++blocks_processed_;
-    if (display_progress_ && processed % 10 == 0) {
+    if (display_progress_ && processed % display_process_count == 0) {
       std::lock_guard<std::mutex> lock(results_mutex);
       std::cout << "\rthread_id: " << thread_id 
                 << ", search progress: processed " << processed
@@ -111,7 +112,7 @@ void StreamFileSearcher::search_worker(ThreadSafeQueue<BlockData> &block_queue,
     }
 
     // 定期合并结果以减少锁竞争
-    if (thread_results.size() >= 100) {
+    if (thread_results.size() >= result_merge_count) {
       std::lock_guard<std::mutex> lock(results_mutex);
       all_results.insert(all_results.end(),
                          std::make_move_iterator(thread_results.begin()),

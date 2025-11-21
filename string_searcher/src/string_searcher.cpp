@@ -6,6 +6,7 @@
 #include <atomic>
 #include <cstddef>
 #include <iostream>
+#include <thread>
 
 namespace string_searcher {
 
@@ -15,7 +16,7 @@ StringSearcher::StringSearcher(std::string_view file_path, bool case_sensitive,
     : file_path_(file_path),
       case_sensitive_(case_sensitive),
       block_size_(block_size),
-      num_threads_(num_threads ? num_threads : 4),
+      num_threads_(num_threads ? num_threads : num_threads_default),
       max_blocks_in_memory_(max_blocks_in_memory) {
   overlap_size_ = overlap_size_default;
 }

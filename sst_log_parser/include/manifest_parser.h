@@ -35,6 +35,24 @@ enum Tag : uint32_t {
   kInAtomicGroup = 300,
 };
 
+const std::string kTagComparator = "comparator_name";
+const std::string kTagLogNum = "log_number";
+const std::string kTagNextFileNum = "next_file_num";
+const std::string kTagLastSeq = "last_sequence";
+
+const std::string kTagDelFileLevel = "del_file_level";
+const std::string kTagDelFileNum = "del_file_num";
+
+const std::string kTagPrevLogNum = "pre_log_num";
+
+const std::string kTagNewFileLevel = "new_file_level";
+const std::string kTagNewFileNum = "new_file_num";
+const std::string kTagNewFileSize = "new_file_size";
+const std::string kTagNewFileKeySmallest = "key_smallest";
+const std::string kTagNewFileKeyLargest = "key_largest";
+const std::string kTagNewFileSeqNoSmallest = "seqno_smallest";
+const std::string kTagNewFileSeqNoLargest = "seqno_largest";
+
 struct TagEntry {
   uint32_t tag;
   std::map<std::string, std::string> kv;
@@ -53,11 +71,11 @@ public:
   ManifestParser(const std::string &in_filename,
                  const std::string &out_filename, bool verify);
 
-  void Dump();
+  void Dump() override;
 
 protected:
   bool ParseRecord(const std::string &record_content, uint32_t index,
-                   uint64_t offset, uint64_t size);
+                   uint64_t offset, uint64_t size) override;
 
 private:
   std::string ParseInternalKey(const std::string &key);

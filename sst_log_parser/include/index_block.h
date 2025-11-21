@@ -11,7 +11,7 @@ const std::string kMetaIndexBlock = "rocksdb.metaindex";
 
 class IndexBlock : public Block {
 public:
-  std::string ToString() const;
+  std::string ToString() const override;
   void ClearBlockEntries();
 };
 } // namespace sst

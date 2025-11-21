@@ -10,7 +10,7 @@ const std::string kDataBlock = "rocksdb.data";
 
 class DataBlock : public Block {
 public:
-  std::string ToString() const;
+  std::string ToString() const override;
   void ClearBlockEntries();
 };
 

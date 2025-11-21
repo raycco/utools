@@ -69,11 +69,11 @@ class WALParser : public LogParser {
 public:
   WALParser(const std::string &in_filename, const std::string &out_filename, bool verify);
 
-  void Dump();
+  void Dump() override;
 
 protected:
   bool ParseRecord(const std::string &record_content, uint32_t index,
-                   uint64_t offset, uint64_t size);
+                   uint64_t offset, uint64_t size) override;
 
 private:
   std::vector<WALRecord> records_;

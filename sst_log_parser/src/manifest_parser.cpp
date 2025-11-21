@@ -28,26 +28,26 @@ bool ManifestParser::ParseRecord(const std::string &record_content,
       std::string comparator_name;
       ReadVarint<uint32_t>(record_content_cp, length);
       ReadString(record_content_cp, length, comparator_name);
-      entry.kv["comparator_name"] = comparator_name;
+      entry.kv[kTagComparator] = comparator_name;
       break;
     }
 
     case kLogNumber: {
       uint64_t log_num;
       ReadVarint<uint64_t>(record_content_cp, log_num);
-      entry.kv["log_number"] = std::to_string(log_num);
+      entry.kv[kTagLogNum] = std::to_string(log_num);
       break;
     }
     case kNextFileNumber: {
       uint64_t next_file_num;
       ReadVarint<uint64_t>(record_content_cp, next_file_num);
-      entry.kv["next_file_num"] = std::to_string(next_file_num);
+      entry.kv[kTagNextFileNum] = std::to_string(next_file_num);
       break;
     }
     case kLastSequence: {
       uint64_t last_sequence;
       ReadVarint<uint64_t>(record_content_cp, last_sequence);
-      entry.kv["last_sequence"] = std::to_string(last_sequence);
+      entry.kv[kTagLastSeq] = std::to_string(last_sequence);
       break;
     }
     case kDeletedFile: {
@@ -55,14 +55,14 @@ bool ManifestParser::ParseRecord(const std::string &record_content,
       uint64_t number;
       ReadVarint<uint32_t>(record_content_cp, level);
       ReadVarint<uint64_t>(record_content_cp, number);
-      entry.kv["del_file_level"] = std::to_string(level);
-      entry.kv["del_file_num"] = std::to_string(number);
+      entry.kv[kTagDelFileLevel] = std::to_string(level);
+      entry.kv[kTagDelFileNum] = std::to_string(number);
       break;
     }
     case kPrevLogNumber: {
       uint64_t pre_log_num;
       ReadVarint<uint64_t>(record_content_cp, pre_log_num);
-      entry.kv["pre_log_num"] = std::to_string(pre_log_num);
+      entry.kv[kTagPrevLogNum] = std::to_string(pre_log_num);
       break;
     }
     case kNewFile2: {
@@ -74,9 +74,9 @@ bool ManifestParser::ParseRecord(const std::string &record_content,
       ReadVarint<uint32_t>(record_content_cp, level);
       ReadVarint<uint64_t>(record_content_cp, number);
       ReadVarint<uint64_t>(record_content_cp, file_size);
-      entry.kv["new_file_level"] = std::to_string(level);
-      entry.kv["new_file_number"] = std::to_string(number);
-      entry.kv["new_file_size"] = std::to_string(file_size);
+      entry.kv[kTagNewFileLevel] = std::to_string(level);
+      entry.kv[kTagNewFileNum] = std::to_string(number);
+      entry.kv[kTagNewFileSize] = std::to_string(file_size);
 
       std::string smallest_key;
       std::string largest_key;
@@ -86,13 +86,13 @@ bool ManifestParser::ParseRecord(const std::string &record_content,
       ReadVarint<uint32_t>(record_content_cp, key_length);
       ReadString(record_content_cp, key_length, largest_key);
 
-      entry.kv["key_smallest"] = ParseInternalKey(smallest_key);
-      entry.kv["key_largest"] = ParseInternalKey(largest_key);
+      entry.kv[kTagNewFileKeySmallest] = ParseInternalKey(smallest_key);
+      entry.kv[kTagNewFileKeyLargest] = ParseInternalKey(largest_key);
 
       ReadVarint<uint64_t>(record_content_cp, smallest_seqno);
       ReadVarint<uint64_t>(record_content_cp, largest_seqno);
-      entry.kv["seqno_smallest"] = std::to_string(smallest_seqno);
-      entry.kv["seqno_largest"] = std::to_string(largest_seqno);
+      entry.kv[kTagNewFileSeqNoSmallest] = std::to_string(smallest_seqno);
+      entry.kv[kTagNewFileSeqNoLargest] = std::to_string(largest_seqno);
       break;
     }
     default:

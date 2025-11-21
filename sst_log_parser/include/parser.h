@@ -9,8 +9,7 @@ namespace sst_log_parser {
 
 class Parser {
 public:
-  Parser(const std::string &in_filename, const std::string &out_filename,
-         bool verify);
+  Parser(const std::string &in_filename, const std::string &out_filename, bool verify);
   virtual ~Parser();
 
   virtual void Dump() = 0;

@@ -48,8 +48,8 @@ class SSTParser : public Parser {
 public:
   SSTParser(const std::string &in_filename, const std::string &out_filename, bool verify);
 
-  bool Parse();
-  void Dump();
+  bool Parse() override;
+  void Dump() override;
 
   bool ParseFooter();
   bool ParseIndexBlocks();

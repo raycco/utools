@@ -12,22 +12,22 @@ void PropertiesBlock::ParseProperties(const std::string &block_content,
   for (auto entry : entries_) {
     std::string &key = entry.key.user_key;
     if (PropertiesNamesUint64.count(key)) {
-      ReadVarint<uint64_t>(entry.value, uint64_properties[key]);
+      ReadVarint<uint64_t>(entry.value, uint64_properties_[key]);
     } else if (PropertiesNamesStr.count(key)) {
-      str_properties[key] = entry.value;
+      str_properties_[key] = entry.value;
     } else {
       if (kIndexType == key) {
-        uint64_properties[key] = ReadFixed<uint32_t>(entry.value);
+        uint64_properties_[key] = ReadFixed<uint32_t>(entry.value);
       } else {
-        user_collected_properties[key] = entry.value;
+        user_collected_properties_[key] = entry.value;
       }
     }
   }
 }
 
 bool PropertiesBlock::GetIndexType(uint64_t &index_type) {
-  if (uint64_properties.count(kIndexType)) {
-    index_type = uint64_properties[kIndexType];
+  if (uint64_properties_.count(kIndexType)) {
+    index_type = uint64_properties_[kIndexType];
     return true;
   }
   return false;
@@ -35,14 +35,14 @@ bool PropertiesBlock::GetIndexType(uint64_t &index_type) {
 
 std::string PropertiesBlock::ToString() const {
   std::stringstream ss;
-  for (auto &property : uint64_properties) {
+  for (auto &property : uint64_properties_) {
     ss << "  " << property.first << ": " << property.second << std::endl;
   }
-  for (auto &property : str_properties) {
+  for (auto &property : str_properties_) {
     ss << "  " << property.first << ": " << property.second << std::endl;
   }
 
-  for (auto &property : user_collected_properties) {
+  for (auto &property : user_collected_properties_) {
     ss << "  " << property.first << ": " << property.second << std::endl;
   }
   return ss.str();

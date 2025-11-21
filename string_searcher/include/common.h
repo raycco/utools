@@ -20,6 +20,10 @@ static const double bluefs_ratio_default = 0.04;
 static const uint64_t bluefs_min_size_default = 1 * 1024 * 1024 * 1024;
 static const uint64_t bluefs_alloc_size_default = 64 * 1024;
 
+const int display_process_count = 10;
+const int result_merge_count = 10;
+const size_t max_block_count = 1000000;
+
 struct BluefsParam {
   double bluefs_ratio;
   uint64_t bluefs_min_size;

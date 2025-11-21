@@ -5,7 +5,6 @@
 #include "thread_safe_queue.h"
 #include <atomic>
 #include <cstring>
-#include <memory>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -59,5 +58,5 @@ private:
   std::atomic<size_t> blocks_processed_{0};
   std::atomic<size_t> matches_found_{0};
 };
-} // namespace file_searcher
+} // namespace string_searcher
 #endif

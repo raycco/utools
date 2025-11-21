@@ -233,7 +233,7 @@ void StreamFileReader::read_blocks_streaming(
       << " size " << block_data.actual_size << std::endl;*/
 
     // 显示进度
-    if (search_param_.display_progress && (block_idx % 10 == 0 || is_last_block)) {
+    if (search_param_.display_progress && (block_idx % display_process_count == 0 || is_last_block)) {
       double progress = static_cast<double>(block_idx + 1) / total_blocks * 100;
       std::cout << "\rread progress: " << std::fixed << std::setprecision(1)
                 << progress << "% (" << block_idx + 1 << "/" << total_blocks
@@ -249,15 +249,12 @@ void StreamFileReader::read_blocks_streaming(
 
   for (size_t block_idx = 0; block_idx < total_blocks && !stop_reading;
        ++block_idx) {
-    while (block_queue.size() >= max_blocks_in_memory_ && !stop_reading) {
-      std::this_thread::sleep_for(std::chrono::milliseconds(10));
-    }
 
     if (stop_reading)
       break;
 
-    size_t offset = search_offset_ + block_idx * block_size_;
-    size_t read_size = block_size_;
+    uint64_t offset = search_offset_ + block_idx * block_size_;
+    uint64_t read_size = block_size_;
     bool is_last_block = (block_idx == total_blocks - 1);
 
     if (offset + read_size > actual_end) {
@@ -277,11 +274,12 @@ void StreamFileReader::read_blocks_streaming(
       break;
     }
 
-    if (block_idx % 10 == 0 || is_last_block) {
+    if (block_idx % display_process_count == 0 || is_last_block) {
       double progress = static_cast<double>(block_idx + 1) / total_blocks * 100;
       std::cout << "\rread progress: " << std::fixed << std::setprecision(1)
                 << progress << "% (" << block_idx + 1 << "/" << total_blocks
                 << ") queue size: " << block_queue.size() << std::flush;
+      std::cout << std::endl;
     }
   }
 #endif
@@ -321,28 +319,7 @@ BlockData StreamFileReader::read_single_block(int fd, uint64_t offset,
   block.is_last_block = is_last_block;
   block.data = std::make_unique<char[]>(size);
 
-  ssize_t bytes_read;
-
-  int flags = fcntl(fd, F_GETFL, 0);
-  fcntl(fd, F_SETFL, flags | O_NONBLOCK);
-
-  struct pollfd pfd;
-  pfd.fd = fd;
-  pfd.events = POLLIN;
-
-  // 等待数据可读
-  int poll_result = poll(&pfd, 1, 10000);
-
-  if (poll_result > 0) {
-    // 数据可读，执行pread
-    bytes_read = ::pread(fd, block.data.get(), size, offset);
-  } else if (poll_result == 0) {
-    throw std::system_error(errno, std::system_category(), "read file timeout");
-  } else {
-    throw std::system_error(errno, std::system_category(), "read file failed");
-  }
-
-  //ssize_t bytes_read = ::pread(fd, block.data.get(), size, offset);
+  ssize_t bytes_read = ::pread(fd, block.data.get(), size, offset);
 
   if (bytes_read == -1) {
     throw std::system_error(errno, std::system_category(), "read file failed");
@@ -399,9 +376,9 @@ void StreamFileReader::read_blocks_until_eof(
     block.offset = offset;
     block.block_index = block_index;
     block.is_last_block = false;
-    block.data = std::make_unique<char[]>(block_size_);
+    block.data = std::make_unique<char[]>(block_size_ + overlap_size_);
 
-    ssize_t bytes_read = ::pread(fd, block.data.get(), block_size_, offset);
+    ssize_t bytes_read = ::pread(fd, block.data.get(), block_size_ + overlap_size_, offset);
 
     if (bytes_read <= 0) {
       break; // EOF or ERROR
@@ -413,12 +390,12 @@ void StreamFileReader::read_blocks_until_eof(
     offset += block_size_;
     block_index++;
 
-    if (block_index % 10 == 0) {
+    if (block_index % display_process_count == 0) {
       std::cout << "\rhave read blocks: " << block_index
                 << " queue size: " << block_queue.size() << std::flush;
     }
 
-    if (block_index > 1000000) {
+    if (block_index > max_block_count) {
       std::cerr << "warning: may endless loop" << std::endl;
       break;
     }
@@ -457,12 +434,12 @@ void StreamFileReader::read_blocks_until_eof(
     offset += block_size_;
     block_index++;
 
-    if (block_index % 10 == 0) {
+    if (block_index % display_process_count == 0) {
       std::cout << "\rhave read blocks: " << block_index
                 << " queue size: " << block_queue.size() << std::flush;
     }
 
-    if (block_index > 1000000) {
+    if (block_index > max_block_count) {
       std::cerr << "warning: may endless loop" << std::endl;
       break;
     }

@@ -28,5 +28,5 @@ private:
   size_t num_threads_;
   size_t max_blocks_in_memory_;
 };
-} // namespace file_searcher
+} // namespace string_searcher
 #endif

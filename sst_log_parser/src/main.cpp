@@ -27,11 +27,11 @@ int main(int argc, char **argv) {
   }
 
   Parser *parser = nullptr;
-  if (config.file_type == "sst") {
+  if (config.file_type == kFileTypeSST) {
     parser = new sst::SSTParser(config.input_file, config.output_file, config.check);
-  } else if (config.file_type == "wal") {
+  } else if (config.file_type == kFileTypeWAL) {
     parser = new log::wal::WALParser(config.input_file, config.output_file, config.check);
-  } else if (config.file_type == "manifest") {
+  } else if (config.file_type == kFileTypeManifest) {
     parser = new log::manifest::ManifestParser(config.input_file, config.output_file, config.check);
   } else {
     CommandLineParser::PrintHelp(argv[0]);

@@ -9,6 +9,8 @@ LogParser::LogParser(const std::string &in_filename,
                      const std::string &out_filename, bool verify)
     : Parser(in_filename, out_filename, verify) {}
 
+LogParser::~LogParser() {}
+
 bool LogParser::Parse() {
   if (!in_file_.is_open()) {
     std::cerr << "file not opened: " << in_filename_ << std::endl;
