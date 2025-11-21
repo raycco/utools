@@ -18,10 +18,10 @@ bool LogParser::Parse() {
   int block_count = 0;
   int record_count = 1;
   uint64_t record_offset = 0, record_size = 0;
+  std::string record_content;
   while (!in_file_.eof()) {
     std::string block_content;
     ReadFile(block_count * kBlockSize, kBlockSize, block_content);
-    std::string record_content;
 
     while (!block_content.empty()) {
       std::string chunk_content;
